@@ -1,21 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/navigation/app_router.dart';
 import 'package:scamora/services/auth_service.dart';
 import 'package:scamora/theme/theme.dart';
-
-class _CategoryShortcut {
-  const _CategoryShortcut({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.accentColor,
-  });
-
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final Color accentColor;
-}
 
 /// Scamora Legal Awareness Dashboard (AppStack home screen).
 class HomeScreen extends StatefulWidget {
@@ -31,61 +18,22 @@ class _HomeScreenState extends State<HomeScreen> {
   final _searchController = TextEditingController();
   String _searchQuery = '';
 
-  static const List<_CategoryShortcut> _categories = [
-    _CategoryShortcut(
-      title: 'Key Definitions',
-      subtitle: 'Phishing, spoofing & social engineering',
-      icon: Icons.menu_book_outlined,
-      accentColor: ScamoraColors.neonCyan,
-    ),
-    _CategoryShortcut(
-      title: 'Legal Rights',
-      subtitle: 'Consumer protection & dispute rights',
-      icon: Icons.gavel_outlined,
-      accentColor: ScamoraColors.emeraldGreen,
-    ),
-    _CategoryShortcut(
-      title: 'Responsibilities',
-      subtitle: 'Safe digital conduct & reporting',
-      icon: Icons.verified_user_outlined,
-      accentColor: ScamoraColors.skyBlue,
-    ),
-    _CategoryShortcut(
-      title: 'Scam Examples',
-      subtitle: 'Real-world cases & red flags',
-      icon: Icons.warning_amber_rounded,
-      accentColor: ScamoraColors.warningYellow,
-    ),
-    _CategoryShortcut(
-      title: 'Concept Check',
-      subtitle: 'Test your scam awareness skills',
-      icon: Icons.quiz_outlined,
-      accentColor: ScamoraColors.electricBlue,
-    ),
-    _CategoryShortcut(
-      title: 'Quick Reference',
-      subtitle: 'Step-by-step response checklist',
-      icon: Icons.fact_check_outlined,
-      accentColor: ScamoraColors.emeraldGreen,
-    ),
-  ];
-
   @override
   void dispose() {
     _searchController.dispose();
     super.dispose();
   }
 
-  List<_CategoryShortcut> get _filteredCategories {
+  List<ScamCategory> get _filteredCategories {
     final query = _searchQuery.trim().toLowerCase();
     if (query.isEmpty) {
-      return _categories;
+      return scamCategories;
     }
-    return _categories
+    return scamCategories
         .where(
           (item) =>
               item.title.toLowerCase().contains(query) ||
-              item.subtitle.toLowerCase().contains(query),
+              item.description.toLowerCase().contains(query),
         )
         .toList();
   }
@@ -150,16 +98,71 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _openCategory(_CategoryShortcut category) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('${category.title}: ${category.subtitle}'),
-          backgroundColor: ScamoraColors.deepNavy,
-          behavior: SnackBarBehavior.floating,
+  void _openCategory(ScamCategory category) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: ScamoraColors.deepNavy,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(ScamoraRadius.xl),
         ),
-      );
+      ),
+      builder: (sheetContext) {
+        final textTheme = Theme.of(sheetContext).textTheme;
+        final levelColor = category.warningLevel.color;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(ScamoraSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Icon(category.icon, color: levelColor, size: 28),
+                    const SizedBox(width: ScamoraSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        category.title,
+                        style: textTheme.titleLarge,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: ScamoraSpacing.sm,
+                        vertical: ScamoraSpacing.xs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: levelColor.withValues(alpha: 0.16),
+                        borderRadius: ScamoraRadius.chip,
+                        border: Border.all(color: levelColor),
+                      ),
+                      child: Text(
+                        category.warningLevel.label,
+                        style: textTheme.labelMedium?.copyWith(
+                          color: levelColor,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: ScamoraSpacing.md),
+                Text(
+                  category.description,
+                  style: textTheme.bodyLarge,
+                ),
+                const SizedBox(height: ScamoraSpacing.lg),
+                ElevatedButton(
+                  onPressed: () => Navigator.of(sheetContext).pop(),
+                  child: const Text('Close'),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -287,25 +290,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: textTheme.titleMedium,
               ),
               const SizedBox(height: ScamoraSpacing.sm),
-              const Row(
+              Row(
                 children: [
                   Expanded(
                     child: _StatCard(
-                      value: '12',
+                      value: '${scamCategories.length}',
                       label: 'Scam Types',
                       color: ScamoraColors.neonCyan,
                     ),
                   ),
-                  SizedBox(width: ScamoraSpacing.sm),
-                  Expanded(
+                  const SizedBox(width: ScamoraSpacing.sm),
+                  const Expanded(
                     child: _StatCard(
                       value: '8',
                       label: 'Legal Rights',
                       color: ScamoraColors.emeraldGreen,
                     ),
                   ),
-                  SizedBox(width: ScamoraSpacing.sm),
-                  Expanded(
+                  const SizedBox(width: ScamoraSpacing.sm),
+                  const Expanded(
                     child: _StatCard(
                       value: '5',
                       label: 'Quick Checks',
@@ -482,12 +485,13 @@ class _CategoryCard extends StatelessWidget {
     required this.onTap,
   });
 
-  final _CategoryShortcut category;
+  final ScamCategory category;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final accentColor = category.warningLevel.color;
 
     return InkWell(
       borderRadius: ScamoraRadius.card,
@@ -498,24 +502,47 @@ class _CategoryCard extends StatelessWidget {
           color: ScamoraColors.deepNavy,
           borderRadius: ScamoraRadius.card,
           border: Border.all(
-            color: category.accentColor.withValues(alpha: 0.4),
+            color: accentColor.withValues(alpha: 0.45),
           ),
           boxShadow: ScamoraShadows.sm,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(category.icon, color: category.accentColor, size: 24),
+            Row(
+              children: [
+                Icon(category.icon, color: accentColor, size: 22),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ScamoraSpacing.xs + 2,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: accentColor.withValues(alpha: 0.16),
+                    borderRadius: ScamoraRadius.chip,
+                  ),
+                  child: Text(
+                    category.warningLevel.label,
+                    style: textTheme.labelMedium?.copyWith(
+                      color: accentColor,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const Spacer(),
             Text(
               category.title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: textTheme.titleMedium?.copyWith(fontSize: 15),
+              style: textTheme.titleMedium?.copyWith(fontSize: 14),
             ),
             const SizedBox(height: ScamoraSpacing.xs),
             Text(
-              category.subtitle,
+              category.description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: textTheme.labelMedium?.copyWith(

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/main.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
@@ -172,5 +173,21 @@ void main() {
     );
     expect(okLogin.success, isTrue);
     expect(auth.isAuthenticated, isTrue);
+  });
+
+  test('scamCategories includes all 9 required scam categories', () {
+    expect(scamCategories.length, 9);
+    final titles = scamCategories.map((c) => c.title).toList();
+    expect(titles, containsAll([
+      'Online Shopping Scams',
+      'UPI Scams',
+      'Phishing Scams',
+      'Job Scams',
+      'Investment Scams',
+      'Lottery Scams',
+      'Social Media Scams',
+      'Banking Scams',
+      'Identity Theft Scams',
+    ]));
   });
 }
