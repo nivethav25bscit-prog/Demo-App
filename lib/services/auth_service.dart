@@ -53,10 +53,18 @@ class ScamoraAuthService extends ChangeNotifier {
   final Map<String, _StoredUserRecord> _usersByEmail = {};
   ScamoraUser? _currentUser;
   bool _isInitializing = true;
+  int _quizzesCompleted = 0;
+  int _bestQuizScore = 0;
+  int _lastQuizScore = 0;
+  int _lastQuizTotal = 0;
 
   ScamoraUser? get currentUser => _currentUser;
   bool get isAuthenticated => _currentUser != null;
   bool get isInitializing => _isInitializing;
+  int get quizzesCompleted => _quizzesCompleted;
+  int get bestQuizScore => _bestQuizScore;
+  int get lastQuizScore => _lastQuizScore;
+  int get lastQuizTotal => _lastQuizTotal;
 
   /// Checks any saved session on app startup and updates initialization state.
   Future<void> restoreSession() async {
@@ -160,6 +168,62 @@ class ScamoraAuthService extends ChangeNotifier {
     return AuthResult.success(record.user);
   }
 
+  void recordQuizResult(int score, int total) {
+    _quizzesCompleted++;
+    _lastQuizScore = score;
+    _lastQuizTotal = total;
+    if (score > _bestQuizScore) {
+      _bestQuizScore = score;
+    }
+    notifyListeners();
+  }
+
+  AuthResult updateProfile({
+    required String name,
+    required String email,
+  }) {
+    final current = _currentUser;
+    if (current == null) {
+      return const AuthResult.failure('No signed-in user.');
+    }
+
+    final nameError = ScamoraValidation.validateName(name);
+    if (nameError != null) {
+      return AuthResult.failure(nameError);
+    }
+
+    final emailError = ScamoraValidation.validateEmail(email);
+    if (emailError != null) {
+      return AuthResult.failure(emailError);
+    }
+
+    final oldEmail = current.email.toLowerCase();
+    final newEmail = email.trim().toLowerCase();
+    if (newEmail != oldEmail && _usersByEmail.containsKey(newEmail)) {
+      return const AuthResult.failure(
+        'Another account already uses this email address.',
+      );
+    }
+
+    final updatedUser = ScamoraUser(
+      id: current.id,
+      name: name.trim(),
+      email: newEmail,
+    );
+
+    final oldRecord = _usersByEmail.remove(oldEmail);
+    if (oldRecord != null) {
+      _usersByEmail[newEmail] = _StoredUserRecord(
+        user: updatedUser,
+        password: oldRecord.password,
+      );
+    }
+
+    _currentUser = updatedUser;
+    notifyListeners();
+    return AuthResult.success(updatedUser);
+  }
+
   void logout() {
     _currentUser = null;
     notifyListeners();
@@ -171,6 +235,10 @@ class ScamoraAuthService extends ChangeNotifier {
     _usersByEmail.clear();
     _currentUser = null;
     _isInitializing = false;
+    _quizzesCompleted = 0;
+    _bestQuizScore = 0;
+    _lastQuizScore = 0;
+    _lastQuizTotal = 0;
     notifyListeners();
   }
 }
