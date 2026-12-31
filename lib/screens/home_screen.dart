@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/data/scam_categories.dart';
+import 'package:scamora/i18n/app_localizations.dart';
 import 'package:scamora/navigation/app_router.dart';
+import 'package:scamora/screens/resources_screen.dart';
 import 'package:scamora/services/auth_service.dart';
 import 'package:scamora/services/bookmarks_service.dart';
 import 'package:scamora/services/learning_progress_service.dart';
@@ -42,6 +44,21 @@ class _HomeScreenState extends State<HomeScreen> {
         .toList();
   }
 
+  List<ResourceEntry> get _filteredResources {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) {
+      return const [];
+    }
+    return allSafetyResources
+        .where(
+          (entry) =>
+              entry.title.toLowerCase().contains(query) ||
+              entry.description.toLowerCase().contains(query) ||
+              (entry.reference?.toLowerCase().contains(query) ?? false),
+        )
+        .toList();
+  }
+
   void _openCategory(ScamCategory category) {
     AppRouter.toCategoryDetail(context, category);
   }
@@ -49,12 +66,16 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final l10n = AppLocalizations.instance;
     final displayName = widget.userLabel?.trim().isNotEmpty == true
         ? widget.userLabel!.trim()
         : 'Defender';
     final visibleCategories = _filteredCategories;
+    final matchingResources = _filteredResources;
 
-    return Scaffold(
+    return ListenableBuilder(
+      listenable: l10n,
+      builder: (context, _) => Scaffold(
       backgroundColor: ScamoraColors.midnightBlack,
       appBar: AppBar(
         title: Row(
@@ -75,6 +96,30 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          PopupMenuButton<AppLanguage>(
+            tooltip: 'Select Language',
+            icon: const Icon(Icons.translate_rounded),
+            color: ScamoraColors.deepNavy,
+            onSelected: l10n.setLanguage,
+            itemBuilder: (context) => AppLanguage.values
+                .map(
+                  (lang) => PopupMenuItem<AppLanguage>(
+                    value: lang,
+                    child: Text(
+                      lang.displayName,
+                      style: TextStyle(
+                        color: l10n.language == lang
+                            ? ScamoraColors.emeraldGreen
+                            : ScamoraColors.white,
+                        fontWeight: l10n.language == lang
+                            ? FontWeight.w700
+                            : FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
           IconButton(
             onPressed: () => AppRouter.toBookmarks(context),
             icon: const Icon(Icons.bookmarks_outlined),
@@ -111,12 +156,12 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.all(ScamoraSpacing.lg),
             children: [
               Text(
-                'Welcome, $displayName',
+                '${l10n.text('welcomePrefix')}, $displayName',
                 style: textTheme.headlineMedium,
               ),
               const SizedBox(height: ScamoraSpacing.xs),
               Text(
-                'Stay informed with structured legal awareness, rights, and scam defense.',
+                l10n.text('dashboardSubtitle'),
                 style: textTheme.bodyMedium,
               ),
               const SizedBox(height: ScamoraSpacing.lg),
@@ -129,7 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   });
                 },
                 decoration: InputDecoration(
-                  hintText: 'Search scams, rights, or legal terms...',
+                  hintText: l10n.text('searchHint'),
                   hintStyle: TextStyle(
                     color: ScamoraColors.white.withValues(alpha: 0.45),
                   ),
@@ -177,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: ScamoraSpacing.lg),
               Text(
-                'Scam Awareness Statistics',
+                l10n.text('statsTitle'),
                 style: textTheme.titleMedium,
               ),
               const SizedBox(height: ScamoraSpacing.sm),
@@ -219,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: ScamoraSpacing.lg),
               Text(
-                'Category Shortcuts',
+                l10n.text('categoriesTitle'),
                 style: textTheme.titleMedium,
               ),
               const SizedBox(height: ScamoraSpacing.sm),
@@ -254,6 +299,35 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                 ),
               const SizedBox(height: ScamoraSpacing.lg),
+              if (matchingResources.isNotEmpty) ...[
+                Text(
+                  l10n.text('matchingResources'),
+                  style: textTheme.titleMedium,
+                ),
+                const SizedBox(height: ScamoraSpacing.sm),
+                ...matchingResources.map(
+                  (entry) => Card(
+                    margin: const EdgeInsets.only(bottom: ScamoraSpacing.sm),
+                    child: ListTile(
+                      onTap: () => AppRouter.toResources(context),
+                      leading: const Icon(
+                        Icons.library_books_outlined,
+                        color: ScamoraColors.neonCyan,
+                      ),
+                      title: Text(entry.title, style: textTheme.titleMedium),
+                      subtitle: Text(
+                        entry.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: ScamoraColors.white.withValues(alpha: 0.78),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: ScamoraSpacing.lg),
+              ],
               Container(
                 padding: const EdgeInsets.all(ScamoraSpacing.md),
                 decoration: BoxDecoration(
@@ -277,7 +351,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(width: ScamoraSpacing.sm),
                         Expanded(
                           child: Text(
-                            'Daily Safety Tip',
+                            l10n.text('dailyTipTitle'),
                             style: textTheme.labelMedium?.copyWith(
                               color: ScamoraColors.warningYellow,
                               fontWeight: FontWeight.w700,
@@ -572,7 +646,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ElevatedButton.icon(
                 onPressed: () => AppRouter.toEmergency(context),
                 icon: const Icon(Icons.emergency_outlined),
-                label: const Text('Emergency Help'),
+                label: Text(l10n.text('emergencyHelp')),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: ScamoraColors.dangerRed,
                   foregroundColor: ScamoraColors.midnightBlack,
@@ -593,6 +667,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }
