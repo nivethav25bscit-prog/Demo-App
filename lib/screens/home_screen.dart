@@ -3,7 +3,9 @@ import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/navigation/app_router.dart';
 import 'package:scamora/services/auth_service.dart';
 import 'package:scamora/services/bookmarks_service.dart';
+import 'package:scamora/services/learning_progress_service.dart';
 import 'package:scamora/theme/theme.dart';
+import 'package:scamora/widgets/learning_progress_card.dart';
 import 'package:scamora/widgets/scam_category_card.dart';
 
 /// Scamora Legal Awareness Dashboard (AppStack home screen).
@@ -205,6 +207,15 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: ScamoraSpacing.lg),
+              ListenableBuilder(
+                listenable: LearningProgressService.instance,
+                builder: (context, _) {
+                  return LearningProgressCard(
+                    progress: LearningProgressService.instance,
+                  );
+                },
               ),
               const SizedBox(height: ScamoraSpacing.lg),
               Text(

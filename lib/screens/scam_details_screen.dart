@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/services/bookmarks_service.dart';
+import 'package:scamora/services/learning_progress_service.dart';
 import 'package:scamora/theme/theme.dart';
 
 /// Dynamic scam details screen displaying meaning, how it works,
@@ -132,6 +133,37 @@ class ScamDetailsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+              const SizedBox(height: ScamoraSpacing.md),
+              ListenableBuilder(
+                listenable: LearningProgressService.instance,
+                builder: (context, _) {
+                  final progress = LearningProgressService.instance;
+                  final completed = progress.isTopicCompleted(category.id);
+                  return ElevatedButton.icon(
+                    onPressed: () => progress.toggleTopicCompleted(category.id),
+                    icon: Icon(
+                      completed
+                          ? Icons.check_circle_rounded
+                          : Icons.check_circle_outline_rounded,
+                    ),
+                    label: Text(
+                      completed ? 'Topic Completed' : 'Mark Topic as Completed',
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: completed
+                          ? ScamoraColors.emeraldGreen
+                          : ScamoraColors.deepNavy,
+                      foregroundColor: completed
+                          ? ScamoraColors.midnightBlack
+                          : ScamoraColors.emeraldGreen,
+                      side: const BorderSide(
+                        color: ScamoraColors.emeraldGreen,
+                        width: 1.4,
+                      ),
+                    ),
+                  );
+                },
               ),
             ],
           ),

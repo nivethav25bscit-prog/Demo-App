@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/data/quiz_questions.dart';
 import 'package:scamora/services/auth_service.dart';
+import 'package:scamora/services/learning_progress_service.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/widgets/scamora_button.dart';
 
@@ -51,6 +52,8 @@ class _QuizScreenState extends State<QuizScreen> {
         _isFinished = true;
         ScamoraAuthService.instance
             .recordQuizResult(_score, widget.questions.length);
+        LearningProgressService.instance
+            .recordQuizAttempt(_score, widget.questions.length);
       } else {
         _currentIndex++;
         _selectedOptionIndex = null;
