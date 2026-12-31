@@ -334,6 +334,54 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: ScamoraSpacing.lg),
+              InkWell(
+                borderRadius: ScamoraRadius.card,
+                onTap: () => AppRouter.toRights(context),
+                child: Container(
+                  padding: const EdgeInsets.all(ScamoraSpacing.md),
+                  decoration: BoxDecoration(
+                    color: ScamoraColors.deepNavy,
+                    borderRadius: ScamoraRadius.card,
+                    border: Border.all(
+                      color: ScamoraColors.emeraldGreen.withValues(alpha: 0.55),
+                    ),
+                    boxShadow: ScamoraShadows.sm,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.gavel_outlined,
+                        color: ScamoraColors.emeraldGreen,
+                        size: 26,
+                      ),
+                      const SizedBox(width: ScamoraSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Rights & Responsibilities',
+                              style: textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: ScamoraSpacing.xs),
+                            Text(
+                              'Learn your digital safety rights, privacy duties, and scam response steps.',
+                              style: textTheme.labelMedium?.copyWith(
+                                color: ScamoraColors.white.withValues(alpha: 0.78),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: ScamoraColors.emeraldGreen,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: ScamoraSpacing.lg),
               ElevatedButton.icon(
                 onPressed: _showEmergencyHelpSheet,
                 icon: const Icon(Icons.emergency_outlined),

@@ -4,6 +4,7 @@ import 'package:scamora/navigation/app_routes.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
+import 'package:scamora/screens/rights_screen.dart';
 import 'package:scamora/screens/scam_details_screen.dart';
 import 'package:scamora/screens/welcome_screen.dart';
 
@@ -41,6 +42,11 @@ abstract final class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => ScamDetailsScreen(category: category),
+        );
+      case AppRoutes.rights:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const RightsScreen(),
         );
 
       default:
@@ -87,5 +93,9 @@ abstract final class AppRouter {
       AppRoutes.categoryDetail,
       arguments: category,
     );
+  }
+
+  static void toRights(BuildContext context) {
+    Navigator.of(context).pushNamed(AppRoutes.rights);
   }
 }

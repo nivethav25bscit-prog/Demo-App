@@ -6,6 +6,7 @@ import 'package:scamora/navigation/app_router.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
+import 'package:scamora/screens/rights_screen.dart';
 import 'package:scamora/services/auth_service.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
@@ -222,5 +223,22 @@ void main() {
     expect(find.text('Prevention Methods'), findsOneWidget);
     expect(find.text('Practical Example'), findsOneWidget);
     expect(find.text(category.meaning), findsOneWidget);
+  });
+
+  testWidgets('RightsScreen renders all four rights and responsibilities sections', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: const RightsScreen(),
+      ),
+    );
+
+    expect(find.text('Rights & Responsibilities'), findsOneWidget);
+    expect(find.text('Basic Digital Safety Rights'), findsOneWidget);
+    expect(find.text('Privacy Responsibilities'), findsOneWidget);
+    expect(find.text('Safe Online Practices'), findsOneWidget);
+    expect(find.text('Steps When Encountering Scams'), findsOneWidget);
   });
 }
