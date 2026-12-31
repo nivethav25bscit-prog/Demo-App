@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:scamora/screens/login_screen.dart';
-import 'package:scamora/screens/register_screen.dart';
+import 'package:scamora/navigation/app_router.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/widgets/scamora_button.dart';
 
@@ -94,27 +93,15 @@ class WelcomeScreen extends StatelessWidget {
                         const SizedBox(height: ScamoraSpacing.lg),
                         ScamoraButton(
                           label: 'Login',
-                          onPressed: onLoginPressed ??
-                              () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => const LoginScreen(),
-                                  ),
-                                );
-                              },
+                          onPressed:
+                              onLoginPressed ?? () => AppRouter.toLogin(context),
                         ),
                         const SizedBox(height: ScamoraSpacing.md),
                         ScamoraButton(
                           label: 'Register',
                           variant: ScamoraButtonVariant.outlined,
                           onPressed: onRegisterPressed ??
-                              () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) => const RegisterScreen(),
-                                  ),
-                                );
-                              },
+                              () => AppRouter.toRegister(context),
                         ),
                         const SizedBox(height: ScamoraSpacing.sm),
                       ],

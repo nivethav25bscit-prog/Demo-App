@@ -1,20 +1,27 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/main.dart';
+import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/theme/theme.dart';
 
 void main() {
-  testWidgets('WelcomeScreen renders branding, tagline, and auth buttons', (
+  testWidgets('WelcomeScreen renders and navigates to Login and Register', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(const MyApp());
 
     expect(find.text('SCAMORA'), findsOneWidget);
     expect(find.text('Stay Alert. Stay Safe. Stop Scams.'), findsOneWidget);
-    expect(find.text('Login'), findsOneWidget);
-    expect(find.text('Register'), findsOneWidget);
+
+    await tester.tap(find.text('Login'));
+    await tester.pumpAndSettle();
+    expect(find.text('Welcome Back'), findsOneWidget);
+
+    await tester.tap(find.text('Register'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create Account'), findsOneWidget);
   });
 
   testWidgets('LoginScreen renders all required fields and controls', (
@@ -59,5 +66,21 @@ void main() {
     expect(find.text('I agree to the Terms and Conditions'), findsOneWidget);
     expect(find.text('Register'), findsOneWidget);
     expect(find.text('Login'), findsOneWidget);
+  });
+
+  testWidgets('HomeScreen renders AppStack legal awareness hub', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: const HomeScreen(),
+      ),
+    );
+
+    expect(find.text('Legal Awareness Hub'), findsOneWidget);
+    expect(find.text('Key Definitions'), findsOneWidget);
+    expect(find.text('Rights & Responsibilities'), findsOneWidget);
+    expect(find.text('Concept Check'), findsOneWidget);
   });
 }

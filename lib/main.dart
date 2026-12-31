@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scamora/screens/welcome_screen.dart';
+import 'package:scamora/navigation/app_router.dart';
+import 'package:scamora/navigation/app_routes.dart';
 import 'package:scamora/theme/theme.dart';
 
 void main() {
@@ -15,7 +16,8 @@ class MyApp extends StatelessWidget {
       title: 'Scamora',
       debugShowCheckedModeBanner: false,
       theme: ScamoraTheme.darkTheme,
-      home: const WelcomeScreen(),
+      initialRoute: AppRoutes.welcome,
+      onGenerateRoute: AppRouter.onGenerateRoute,
     );
   }
 }

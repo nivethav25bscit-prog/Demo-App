@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scamora/screens/register_screen.dart';
+import 'package:scamora/navigation/app_router.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/widgets/scamora_button.dart';
 import 'package:scamora/widgets/scamora_text_field.dart';
@@ -55,15 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Signed in as $email'),
-          backgroundColor: ScamoraColors.deepNavy,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    AppRouter.enterAppStack(context, userLabel: email);
   }
 
   void _handleForgotPassword() {
@@ -89,11 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => const RegisterScreen(),
-      ),
-    );
+    AppRouter.replaceWithRegister(context);
   }
 
   @override

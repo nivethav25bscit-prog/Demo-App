@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:scamora/screens/login_screen.dart';
+import 'package:scamora/navigation/app_router.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/widgets/scamora_button.dart';
 import 'package:scamora/widgets/scamora_text_field.dart';
@@ -70,15 +70,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Account created for $name ($email)'),
-          backgroundColor: ScamoraColors.deepNavy,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+    AppRouter.enterAppStack(context, userLabel: name);
   }
 
   void _handleLoginLink() {
@@ -87,11 +79,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => const LoginScreen(),
-      ),
-    );
+    AppRouter.replaceWithLogin(context);
   }
 
   @override
