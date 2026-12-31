@@ -79,6 +79,11 @@ class _HomeScreenState extends State<HomeScreen> {
             tooltip: 'Saved Bookmarks',
           ),
           IconButton(
+            onPressed: () => AppRouter.toProfile(context),
+            icon: const Icon(Icons.person_outline_rounded),
+            tooltip: 'User Profile',
+          ),
+          IconButton(
             onPressed: () {
               ScamoraAuthService.instance.logout();
               AppRouter.exitToAuthStack(context);

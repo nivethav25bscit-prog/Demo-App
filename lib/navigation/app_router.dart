@@ -6,6 +6,7 @@ import 'package:scamora/screens/emergency_screen.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/message_checker_screen.dart';
+import 'package:scamora/screens/profile_screen.dart';
 import 'package:scamora/screens/quiz_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/screens/resources_screen.dart';
@@ -84,6 +85,11 @@ abstract final class AppRouter {
           settings: settings,
           builder: (_) => const BookmarksScreen(),
         );
+      case AppRoutes.profile:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const ProfileScreen(),
+        );
 
       default:
         return MaterialPageRoute<void>(
@@ -157,5 +163,9 @@ abstract final class AppRouter {
 
   static void toBookmarks(BuildContext context) {
     Navigator.of(context).pushNamed(AppRoutes.bookmarks);
+  }
+
+  static void toProfile(BuildContext context) {
+    Navigator.of(context).pushNamed(AppRoutes.profile);
   }
 }

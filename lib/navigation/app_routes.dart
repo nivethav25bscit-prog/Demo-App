@@ -15,4 +15,5 @@ abstract final class AppRoutes {
   static const String emergency = '/app/emergency';
   static const String resources = '/app/resources';
   static const String bookmarks = '/app/bookmarks';
+  static const String profile = '/app/profile';
 }
