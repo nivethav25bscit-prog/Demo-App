@@ -5,6 +5,7 @@ import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/theme/theme.dart';
+import 'package:scamora/utils/validation.dart';
 
 void main() {
   testWidgets('WelcomeScreen renders and navigates to Login and Register', (
@@ -82,5 +83,27 @@ void main() {
     expect(find.text('Key Definitions'), findsOneWidget);
     expect(find.text('Rights & Responsibilities'), findsOneWidget);
     expect(find.text('Concept Check'), findsOneWidget);
+  });
+
+  test('ScamoraValidation validates name, email, password, and match', () {
+    expect(ScamoraValidation.validateName(''), isNotNull);
+    expect(ScamoraValidation.validateName('A'), isNotNull);
+    expect(ScamoraValidation.validateName('Nivetha'), isNull);
+
+    expect(ScamoraValidation.validateEmail('invalid'), isNotNull);
+    expect(ScamoraValidation.validateEmail('user@scamora.org'), isNull);
+
+    expect(ScamoraValidation.validatePassword('12345'), isNotNull);
+    expect(ScamoraValidation.validatePassword('abcdef'), isNotNull);
+    expect(ScamoraValidation.validatePassword('Safe123'), isNull);
+
+    expect(
+      ScamoraValidation.validateConfirmPassword('Safe123', 'Other123'),
+      'Passwords do not match.',
+    );
+    expect(
+      ScamoraValidation.validateConfirmPassword('Safe123', 'Safe123'),
+      isNull,
+    );
   });
 }

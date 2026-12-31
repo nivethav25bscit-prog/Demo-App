@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/navigation/app_router.dart';
 import 'package:scamora/theme/theme.dart';
+import 'package:scamora/utils/validation.dart';
 import 'package:scamora/widgets/scamora_button.dart';
 import 'package:scamora/widgets/scamora_text_field.dart';
 
@@ -113,6 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
               child: AutofillGroup(
                 child: Form(
                   key: _formKey,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -175,17 +177,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         onFieldSubmitted: (_) {
                           FocusScope.of(context).requestFocus(_passwordFocusNode);
                         },
-                        validator: (value) {
-                          final trimmed = value?.trim() ?? '';
-                          if (trimmed.isEmpty) {
-                            return 'Please enter your email';
-                          }
-                          final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-                          if (!emailRegex.hasMatch(trimmed)) {
-                            return 'Please enter a valid email address';
-                          }
-                          return null;
-                        },
+                        validator: ScamoraValidation.validateEmail,
                       ),
                       const SizedBox(height: ScamoraSpacing.md),
                       ScamoraTextField(
@@ -214,15 +206,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ? 'Show password'
                               : 'Hide password',
                         ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your password';
-                          }
-                          if (value.length < 6) {
-                            return 'Password must be at least 6 characters';
-                          }
-                          return null;
-                        },
+                        validator: ScamoraValidation.validatePassword,
                       ),
                       const SizedBox(height: ScamoraSpacing.sm),
                       Row(

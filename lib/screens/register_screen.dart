@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/navigation/app_router.dart';
 import 'package:scamora/theme/theme.dart';
+import 'package:scamora/utils/validation.dart';
 import 'package:scamora/widgets/scamora_button.dart';
 import 'package:scamora/widgets/scamora_text_field.dart';
 
@@ -111,6 +112,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               child: AutofillGroup(
                 child: Form(
                   key: _formKey,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -174,12 +176,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         onFieldSubmitted: (_) {
                           FocusScope.of(context).requestFocus(_emailFocusNode);
                         },
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please enter your name';
-                          }
-                          return null;
-                        },
+                        validator: ScamoraValidation.validateName,
                       ),
                       const SizedBox(height: ScamoraSpacing.md),
                       ScamoraTextField(
@@ -194,17 +191,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         onFieldSubmitted: (_) {
                           FocusScope.of(context).requestFocus(_passwordFocusNode);
                         },
-                        validator: (value) {
-                          final trimmed = value?.trim() ?? '';
-                          if (trimmed.isEmpty) {
-                            return 'Please enter your email';
-                          }
-                          final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-                          if (!emailRegex.hasMatch(trimmed)) {
-                            return 'Please enter a valid email address';
-                          }
-                          return null;
-                        },
+                        validator: ScamoraValidation.validateEmail,
                       ),
                       const SizedBox(height: ScamoraSpacing.md),
                       ScamoraTextField(
@@ -236,15 +223,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               ? 'Show password'
                               : 'Hide password',
                         ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter a password';
-                          }
-                          if (value.length < 6) {
-                            return 'Password must be at least 6 characters';
-                          }
-                          return null;
-                        },
+                        validator: ScamoraValidation.validatePassword,
                       ),
                       const SizedBox(height: ScamoraSpacing.md),
                       ScamoraTextField(
@@ -273,15 +252,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               ? 'Show confirm password'
                               : 'Hide confirm password',
                         ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please confirm your password';
-                          }
-                          if (value != _passwordController.text) {
-                            return 'Passwords do not match';
-                          }
-                          return null;
-                        },
+                        validator: (value) =>
+                            ScamoraValidation.validateConfirmPassword(
+                          _passwordController.text,
+                          value,
+                        ),
                       ),
                       const SizedBox(height: ScamoraSpacing.sm),
                       InkWell(
