@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/theme/theme.dart';
+import 'package:scamora/widgets/scamora_button.dart';
+import 'package:scamora/widgets/scamora_text_field.dart';
 
-/// Keyboard-friendly Login screen for Scamora using the official dark theme.
+/// Keyboard-friendly Login screen for Scamora using shared components.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({
     super.key,
@@ -86,73 +89,10 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Register screen coming soon.'),
-          backgroundColor: ScamoraColors.deepNavy,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-  }
-
-  InputDecoration _buildInputDecoration({
-    required String label,
-    required String hint,
-    required IconData prefixIcon,
-    Widget? suffixIcon,
-  }) {
-    final borderSide = BorderSide(
-      color: ScamoraColors.electricBlue.withValues(alpha: 0.55),
-      width: 1.2,
-    );
-
-    return InputDecoration(
-      labelText: label,
-      hintText: hint,
-      labelStyle: const TextStyle(color: ScamoraColors.skyBlue),
-      hintStyle: TextStyle(
-        color: ScamoraColors.white.withValues(alpha: 0.4),
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => const RegisterScreen(),
       ),
-      filled: true,
-      fillColor: ScamoraColors.deepNavy.withValues(alpha: 0.85),
-      prefixIcon: Icon(prefixIcon, color: ScamoraColors.neonCyan),
-      suffixIcon: suffixIcon,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: ScamoraSpacing.md,
-        vertical: ScamoraSpacing.md,
-      ),
-      border: OutlineInputBorder(
-        borderRadius: ScamoraRadius.button,
-        borderSide: borderSide,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: ScamoraRadius.button,
-        borderSide: borderSide,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: ScamoraRadius.button,
-        borderSide: const BorderSide(
-          color: ScamoraColors.neonCyan,
-          width: 1.8,
-        ),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: ScamoraRadius.button,
-        borderSide: const BorderSide(
-          color: ScamoraColors.dangerRed,
-          width: 1.4,
-        ),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: ScamoraRadius.button,
-        borderSide: const BorderSide(
-          color: ScamoraColors.dangerRed,
-          width: 1.8,
-        ),
-      ),
-      errorStyle: const TextStyle(color: ScamoraColors.dangerRed),
     );
   }
 
@@ -235,18 +175,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: ScamoraSpacing.xl),
-                      TextFormField(
+                      ScamoraTextField(
                         controller: _emailController,
                         focusNode: _emailFocusNode,
+                        label: 'Email',
+                        hint: 'you@example.com',
+                        prefixIcon: Icons.email_outlined,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.email],
-                        style: const TextStyle(color: ScamoraColors.white),
-                        decoration: _buildInputDecoration(
-                          label: 'Email',
-                          hint: 'you@example.com',
-                          prefixIcon: Icons.email_outlined,
-                        ),
                         onFieldSubmitted: (_) {
                           FocusScope.of(context).requestFocus(_passwordFocusNode);
                         },
@@ -263,35 +200,32 @@ class _LoginScreenState extends State<LoginScreen> {
                         },
                       ),
                       const SizedBox(height: ScamoraSpacing.md),
-                      TextFormField(
+                      ScamoraTextField(
                         controller: _passwordController,
                         focusNode: _passwordFocusNode,
+                        label: 'Password',
+                        hint: 'Enter your password',
+                        prefixIcon: Icons.shield_outlined,
                         obscureText: _obscurePassword,
                         textInputAction: TextInputAction.done,
                         autofillHints: const [AutofillHints.password],
-                        style: const TextStyle(color: ScamoraColors.white),
-                        decoration: _buildInputDecoration(
-                          label: 'Password',
-                          hint: 'Enter your password',
-                          prefixIcon: Icons.shield_outlined,
-                          suffixIcon: IconButton(
-                            onPressed: () {
-                              setState(() {
-                                _obscurePassword = !_obscurePassword;
-                              });
-                            },
-                            icon: Icon(
-                              _obscurePassword
-                                  ? Icons.visibility_outlined
-                                  : Icons.visibility_off_outlined,
-                              color: ScamoraColors.skyBlue,
-                            ),
-                            tooltip: _obscurePassword
-                                ? 'Show password'
-                                : 'Hide password',
-                          ),
-                        ),
                         onFieldSubmitted: (_) => _handleLogin(),
+                        suffixIcon: IconButton(
+                          onPressed: () {
+                            setState(() {
+                              _obscurePassword = !_obscurePassword;
+                            });
+                          },
+                          icon: Icon(
+                            _obscurePassword
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                            color: ScamoraColors.skyBlue,
+                          ),
+                          tooltip: _obscurePassword
+                              ? 'Show password'
+                              : 'Hide password',
+                        ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Please enter your password';
@@ -349,15 +283,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                       ),
                       const SizedBox(height: ScamoraSpacing.lg),
-                      Container(
-                        decoration: BoxDecoration(
-                          borderRadius: ScamoraRadius.button,
-                          boxShadow: ScamoraShadows.glowEmerald,
-                        ),
-                        child: ElevatedButton(
-                          onPressed: _handleLogin,
-                          child: const Text('Login'),
-                        ),
+                      ScamoraButton(
+                        label: 'Login',
+                        onPressed: _handleLogin,
                       ),
                       const SizedBox(height: ScamoraSpacing.lg),
                       Row(

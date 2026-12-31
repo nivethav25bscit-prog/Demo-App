@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/screens/login_screen.dart';
+import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/theme/theme.dart';
+import 'package:scamora/widgets/scamora_button.dart';
 
 /// Welcome screen for Scamora with futuristic dark styling,
 /// cybersecurity illustration, tagline, and Login / Register actions.
@@ -15,18 +17,6 @@ class WelcomeScreen extends StatelessWidget {
 
   final VoidCallback? onLoginPressed;
   final VoidCallback? onRegisterPressed;
-
-  void _showPlaceholderAction(BuildContext context, String action) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('$action screen coming soon.'),
-          backgroundColor: ScamoraColors.deepNavy,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -102,46 +92,29 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                         const Spacer(),
                         const SizedBox(height: ScamoraSpacing.lg),
-                        Container(
-                          decoration: BoxDecoration(
-                            borderRadius: ScamoraRadius.button,
-                            boxShadow: ScamoraShadows.glowEmerald,
-                          ),
-                          child: ElevatedButton(
-                            onPressed: onLoginPressed ??
-                                () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute<void>(
-                                      builder: (_) => const LoginScreen(),
-                                    ),
-                                  );
-                                },
-                            child: const Text('Login'),
-                          ),
+                        ScamoraButton(
+                          label: 'Login',
+                          onPressed: onLoginPressed ??
+                              () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const LoginScreen(),
+                                  ),
+                                );
+                              },
                         ),
                         const SizedBox(height: ScamoraSpacing.md),
-                        OutlinedButton(
+                        ScamoraButton(
+                          label: 'Register',
+                          variant: ScamoraButtonVariant.outlined,
                           onPressed: onRegisterPressed ??
-                              () => _showPlaceholderAction(context, 'Register'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: ScamoraColors.neonCyan,
-                            side: const BorderSide(
-                              color: ScamoraColors.neonCyan,
-                              width: 1.5,
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: ScamoraSpacing.lg,
-                              vertical: ScamoraSpacing.md,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: ScamoraRadius.button,
-                            ),
-                            textStyle: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          child: const Text('Register'),
+                              () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const RegisterScreen(),
+                                  ),
+                                );
+                              },
                         ),
                         const SizedBox(height: ScamoraSpacing.sm),
                       ],
