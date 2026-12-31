@@ -94,20 +94,22 @@ void main() {
     expect(find.text('Login'), findsOneWidget);
   });
 
-  testWidgets('HomeScreen renders AppStack legal awareness hub', (
+  testWidgets('HomeScreen renders AppStack dashboard sections', (
     WidgetTester tester,
   ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: ScamoraTheme.darkTheme,
-        home: const HomeScreen(),
+        home: const HomeScreen(userLabel: 'Nivetha'),
       ),
     );
 
-    expect(find.text('Legal Awareness Hub'), findsOneWidget);
-    expect(find.text('Key Definitions'), findsOneWidget);
-    expect(find.text('Rights & Responsibilities'), findsOneWidget);
-    expect(find.text('Concept Check'), findsOneWidget);
+    expect(find.text('Welcome, Nivetha'), findsOneWidget);
+    expect(find.text('Search scams, rights, or legal terms...'), findsOneWidget);
+    expect(find.text('Scam Awareness Statistics'), findsOneWidget);
+    expect(find.text('Category Shortcuts'), findsOneWidget);
+    expect(find.text('Daily Safety Tip'), findsOneWidget);
+    expect(find.text('Emergency Help'), findsOneWidget);
   });
 
   test('ScamoraValidation validates name, email, password, and match', () {
