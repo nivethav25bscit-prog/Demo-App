@@ -9,6 +9,7 @@ import 'package:scamora/screens/emergency_screen.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/message_checker_screen.dart';
+import 'package:scamora/screens/profile_screen.dart';
 import 'package:scamora/screens/quiz_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/screens/resources_screen.dart';
@@ -421,5 +422,55 @@ void main() {
     await tester.pump();
     expect(find.text('Never Share OTPs'), findsOneWidget);
     expect(find.text('UPI Scams'), findsNothing);
+  });
+
+  testWidgets('ProfileScreen displays user info, stats, quiz scores, and bookmarks', (
+    WidgetTester tester,
+  ) async {
+    final auth = ScamoraAuthService.instance;
+    auth.reset();
+    auth.register(
+      name: 'Nivetha',
+      email: 'nivetha@scamora.org',
+      password: 'Password1',
+      confirmPassword: 'Password1',
+    );
+    auth.recordQuizResult(18, 20);
+
+    final bookmarks = BookmarksService.instance;
+    bookmarks.reset();
+    bookmarks.toggle(
+      const BookmarkItem(
+        id: 'cat_upi',
+        type: BookmarkType.category,
+        title: 'UPI Scams',
+        subtitle: 'Fraudulent collect requests.',
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: const ProfileScreen(),
+      ),
+    );
+
+    expect(find.text('Nivetha'), findsOneWidget);
+    expect(find.text('nivetha@scamora.org'), findsOneWidget);
+    expect(find.text('Best Score: 18'), findsOneWidget);
+    expect(find.text('Last Quiz: 18 / 20'), findsOneWidget);
+    expect(find.text('UPI Scams'), findsOneWidget);
+    expect(find.text('Edit Profile'), findsOneWidget);
+    expect(find.text('Logout'), findsOneWidget);
+
+    final updated = auth.updateProfile(
+      name: 'Nivetha V',
+      email: 'nivetha.v@scamora.org',
+    );
+    expect(updated.success, isTrue);
+    await tester.pump();
+
+    expect(find.text('Nivetha V'), findsOneWidget);
+    expect(find.text('nivetha.v@scamora.org'), findsOneWidget);
   });
 }
