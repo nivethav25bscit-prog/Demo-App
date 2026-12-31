@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/navigation/app_router.dart';
+import 'package:scamora/services/auth_service.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
 import 'package:scamora/widgets/scamora_button.dart';
@@ -32,6 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _obscurePassword = true;
   bool _rememberMe = false;
+  String? _authError;
 
   @override
   void dispose() {
@@ -56,7 +58,22 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
-    AppRouter.enterAppStack(context, userLabel: email);
+    final result = ScamoraAuthService.instance.login(
+      email: email,
+      password: password,
+    );
+
+    if (!result.success) {
+      setState(() {
+        _authError = result.error;
+      });
+      return;
+    }
+
+    setState(() {
+      _authError = null;
+    });
+    AppRouter.enterAppStack(context, userLabel: result.user?.name ?? email);
   }
 
   void _handleForgotPassword() {
@@ -255,6 +272,34 @@ class _LoginScreenState extends State<LoginScreen> {
                         ],
                       ),
                       const SizedBox(height: ScamoraSpacing.lg),
+                      if (_authError != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(ScamoraSpacing.md),
+                          decoration: BoxDecoration(
+                            color: ScamoraColors.dangerRed.withValues(alpha: 0.14),
+                            borderRadius: ScamoraRadius.button,
+                            border: Border.all(color: ScamoraColors.dangerRed),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.error_outline_rounded,
+                                color: ScamoraColors.dangerRed,
+                              ),
+                              const SizedBox(width: ScamoraSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  _authError!,
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: ScamoraColors.dangerRed,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: ScamoraSpacing.md),
+                      ],
                       ScamoraButton(
                         label: 'Login',
                         onPressed: _handleLogin,

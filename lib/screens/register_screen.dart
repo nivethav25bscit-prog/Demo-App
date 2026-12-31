@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/navigation/app_router.dart';
+import 'package:scamora/services/auth_service.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
 import 'package:scamora/widgets/scamora_button.dart';
@@ -37,6 +38,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _obscureConfirmPassword = true;
   bool _acceptedTerms = false;
   bool _showTermsError = false;
+  String? _authError;
 
   @override
   void dispose() {
@@ -71,7 +73,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    AppRouter.enterAppStack(context, userLabel: name);
+    final result = ScamoraAuthService.instance.register(
+      name: name,
+      email: email,
+      password: password,
+      confirmPassword: _confirmPasswordController.text,
+      acceptedTerms: _acceptedTerms,
+    );
+
+    if (!result.success) {
+      setState(() {
+        _authError = result.error;
+      });
+      return;
+    }
+
+    setState(() {
+      _authError = null;
+    });
+    AppRouter.enterAppStack(context, userLabel: result.user?.name ?? name);
   }
 
   void _handleLoginLink() {
@@ -315,6 +335,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         ),
                       const SizedBox(height: ScamoraSpacing.lg),
+                      if (_authError != null) ...[
+                        Container(
+                          padding: const EdgeInsets.all(ScamoraSpacing.md),
+                          decoration: BoxDecoration(
+                            color: ScamoraColors.dangerRed.withValues(alpha: 0.14),
+                            borderRadius: ScamoraRadius.button,
+                            border: Border.all(color: ScamoraColors.dangerRed),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.error_outline_rounded,
+                                color: ScamoraColors.dangerRed,
+                              ),
+                              const SizedBox(width: ScamoraSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  _authError!,
+                                  style: textTheme.bodyMedium?.copyWith(
+                                    color: ScamoraColors.dangerRed,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: ScamoraSpacing.md),
+                      ],
                       ScamoraButton(
                         label: 'Register',
                         onPressed: _handleRegister,

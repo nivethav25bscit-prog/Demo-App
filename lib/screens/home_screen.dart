@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/navigation/app_router.dart';
+import 'package:scamora/services/auth_service.dart';
 import 'package:scamora/theme/theme.dart';
 
 /// Entry screen of the authenticated AppStack for Scamora.
@@ -18,7 +19,10 @@ class HomeScreen extends StatelessWidget {
         title: const Text('SCAMORA'),
         actions: [
           IconButton(
-            onPressed: () => AppRouter.exitToAuthStack(context),
+            onPressed: () {
+              ScamoraAuthService.instance.logout();
+              AppRouter.exitToAuthStack(context);
+            },
             icon: const Icon(Icons.logout_rounded),
             tooltip: 'Logout',
           ),

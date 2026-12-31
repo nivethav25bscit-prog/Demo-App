@@ -4,6 +4,7 @@ import 'package:scamora/main.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
+import 'package:scamora/services/auth_service.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
 
@@ -105,5 +106,45 @@ void main() {
       ScamoraValidation.validateConfirmPassword('Safe123', 'Safe123'),
       isNull,
     );
+  });
+
+  test('ScamoraAuthService handles register, duplicate, login, wrong password, and logout', () {
+    final auth = ScamoraAuthService.instance;
+    auth.reset();
+
+    final regResult = auth.register(
+      name: 'Nivetha',
+      email: 'nivetha@scamora.org',
+      password: 'Password1',
+      confirmPassword: 'Password1',
+    );
+    expect(regResult.success, isTrue);
+    expect(auth.isAuthenticated, isTrue);
+
+    final dupResult = auth.register(
+      name: 'Nivetha',
+      email: 'nivetha@scamora.org',
+      password: 'Password1',
+      confirmPassword: 'Password1',
+    );
+    expect(dupResult.success, isFalse);
+    expect(dupResult.error, 'An account with this email already exists.');
+
+    auth.logout();
+    expect(auth.isAuthenticated, isFalse);
+
+    final badPassword = auth.login(
+      email: 'nivetha@scamora.org',
+      password: 'WrongPassword1',
+    );
+    expect(badPassword.success, isFalse);
+    expect(badPassword.error, 'Incorrect password. Please try again.');
+
+    final okLogin = auth.login(
+      email: 'nivetha@scamora.org',
+      password: 'Password1',
+    );
+    expect(okLogin.success, isTrue);
+    expect(auth.isAuthenticated, isTrue);
   });
 }
