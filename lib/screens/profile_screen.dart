@@ -3,6 +3,7 @@ import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/navigation/app_router.dart';
 import 'package:scamora/services/auth_service.dart';
 import 'package:scamora/services/bookmarks_service.dart';
+import 'package:scamora/services/reminder_service.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
 import 'package:scamora/widgets/scamora_button.dart';
@@ -95,11 +96,52 @@ class ProfileScreen extends StatelessWidget {
     emailController.dispose();
   }
 
+  Future<void> _handleReminderToggle(
+    BuildContext context,
+    bool enable,
+  ) async {
+    final reminders = ReminderService.instance;
+    if (!enable) {
+      reminders.disableReminders();
+      return;
+    }
+
+    if (reminders.permissionGranted) {
+      reminders.enableWithPermission(userGrantedPermission: true);
+      return;
+    }
+
+    final granted = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            backgroundColor: ScamoraColors.deepNavy,
+            title: const Text('Allow Daily Safety Reminders?'),
+            content: const Text(
+              'Scamora can send one short daily reminder with a scam-prevention tip. You can turn this off anytime.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(false),
+                child: const Text('Not Now'),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.of(dialogContext).pop(true),
+                child: const Text('Allow'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+
+    reminders.enableWithPermission(userGrantedPermission: granted);
+  }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final auth = ScamoraAuthService.instance;
     final bookmarks = BookmarksService.instance;
+    final reminders = ReminderService.instance;
 
     return Scaffold(
       backgroundColor: ScamoraColors.midnightBlack,
@@ -126,7 +168,7 @@ class ProfileScreen extends StatelessWidget {
         ),
         child: SafeArea(
           child: ListenableBuilder(
-            listenable: Listenable.merge([auth, bookmarks]),
+            listenable: Listenable.merge([auth, bookmarks, reminders]),
             builder: (context, _) {
               final user = auth.currentUser;
               final displayName =
@@ -300,6 +342,29 @@ class ProfileScreen extends StatelessWidget {
                             ),
                           ),
                         ),
+                  const SizedBox(height: ScamoraSpacing.lg),
+                  Text('Daily Safety Reminders', style: textTheme.titleMedium),
+                  const SizedBox(height: ScamoraSpacing.sm),
+                  Card(
+                    child: SwitchListTile(
+                      value: reminders.dailyRemindersEnabled,
+                      onChanged: (value) =>
+                          _handleReminderToggle(context, value),
+                      activeThumbColor: ScamoraColors.emeraldGreen,
+                      title: Text(
+                        'Daily Scam-Awareness Reminder',
+                        style: textTheme.titleMedium?.copyWith(fontSize: 15),
+                      ),
+                      subtitle: Text(
+                        reminders.dailyRemindersEnabled
+                            ? 'Scheduled daily at ${reminders.formattedTime}'
+                            : 'Optional daily safety tip (requires permission)',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: ScamoraColors.white.withValues(alpha: 0.78),
+                        ),
+                      ),
+                    ),
+                  ),
                   const SizedBox(height: ScamoraSpacing.lg),
                   ScamoraButton(
                     label: 'Edit Profile',
