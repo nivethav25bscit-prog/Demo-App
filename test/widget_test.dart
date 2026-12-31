@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:scamora/data/quiz_questions.dart';
 import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/main.dart';
 import 'package:scamora/navigation/app_router.dart';
@@ -240,5 +241,27 @@ void main() {
     expect(find.text('Privacy Responsibilities'), findsOneWidget);
     expect(find.text('Safe Online Practices'), findsOneWidget);
     expect(find.text('Steps When Encountering Scams'), findsOneWidget);
+  });
+
+  test('quizQuestions contains at least 20 valid questions across all 5 topics', () {
+    expect(quizQuestions.length, greaterThanOrEqualTo(20));
+
+    final topics = quizQuestions.map((q) => q.topic).toSet();
+    expect(
+      topics,
+      containsAll([
+        'UPI Fraud',
+        'Phishing',
+        'Fake Jobs',
+        'OTP Theft',
+        'Online Shopping Scams',
+      ]),
+    );
+
+    for (final q in quizQuestions) {
+      expect(q.options.length, 4);
+      expect(q.correctIndex, inInclusiveRange(0, 3));
+      expect(q.explanation.trim(), isNotEmpty);
+    }
   });
 }
