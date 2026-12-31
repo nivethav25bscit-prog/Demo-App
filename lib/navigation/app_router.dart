@@ -7,6 +7,7 @@ import 'package:scamora/screens/quiz_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/screens/rights_screen.dart';
 import 'package:scamora/screens/scam_details_screen.dart';
+import 'package:scamora/screens/scam_examples_screen.dart';
 import 'package:scamora/screens/welcome_screen.dart';
 
 /// Central router managing Scamora's AuthStack (Welcome, Login, Register)
@@ -53,6 +54,11 @@ abstract final class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const QuizScreen(),
+        );
+      case AppRoutes.examples:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const ScamExamplesScreen(),
         );
 
       default:
@@ -107,5 +113,9 @@ abstract final class AppRouter {
 
   static void toQuiz(BuildContext context) {
     Navigator.of(context).pushNamed(AppRoutes.quiz);
+  }
+
+  static void toExamples(BuildContext context) {
+    Navigator.of(context).pushNamed(AppRoutes.examples);
   }
 }

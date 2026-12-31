@@ -9,6 +9,7 @@ import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/quiz_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/screens/rights_screen.dart';
+import 'package:scamora/screens/scam_examples_screen.dart';
 import 'package:scamora/services/auth_service.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
@@ -300,5 +301,21 @@ void main() {
     await tester.pump();
 
     expect(find.text('Question 1 of 2'), findsOneWidget);
+  });
+
+  testWidgets('ScamExamplesScreen displays realistic examples and warning signs', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: const ScamExamplesScreen(),
+      ),
+    );
+
+    expect(find.text('Real-Life Scam Examples'), findsOneWidget);
+    expect(find.text('Spot the Red Flags'), findsOneWidget);
+    expect(find.text('Fake Bank KYC Suspension SMS'), findsOneWidget);
+    expect(find.text('Warning Signs'), findsWidgets);
   });
 }
