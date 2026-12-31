@@ -9,10 +9,15 @@ import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
 
 void main() {
-  testWidgets('WelcomeScreen renders and navigates to Login and Register', (
+  testWidgets('MyApp shows LoadingScreen then WelcomeScreen when logged out', (
     WidgetTester tester,
   ) async {
+    ScamoraAuthService.instance.reset();
     await tester.pumpWidget(const MyApp());
+
+    expect(find.text('Checking saved session...'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
 
     expect(find.text('SCAMORA'), findsOneWidget);
     expect(find.text('Stay Alert. Stay Safe. Stop Scams.'), findsOneWidget);
@@ -24,6 +29,25 @@ void main() {
     await tester.tap(find.text('Register'));
     await tester.pumpAndSettle();
     expect(find.text('Create Account'), findsOneWidget);
+  });
+
+  testWidgets('MyApp shows AppStack HomeScreen when user is already logged in', (
+    WidgetTester tester,
+  ) async {
+    final auth = ScamoraAuthService.instance;
+    auth.reset();
+    auth.register(
+      name: 'Nivetha',
+      email: 'nivetha@scamora.org',
+      password: 'Password1',
+      confirmPassword: 'Password1',
+    );
+
+    await tester.pumpWidget(const MyApp());
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome, Nivetha'), findsOneWidget);
   });
 
   testWidgets('LoginScreen renders all required fields and controls', (

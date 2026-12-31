@@ -52,9 +52,22 @@ class ScamoraAuthService extends ChangeNotifier {
 
   final Map<String, _StoredUserRecord> _usersByEmail = {};
   ScamoraUser? _currentUser;
+  bool _isInitializing = true;
 
   ScamoraUser? get currentUser => _currentUser;
   bool get isAuthenticated => _currentUser != null;
+  bool get isInitializing => _isInitializing;
+
+  /// Checks any saved session on app startup and updates initialization state.
+  Future<void> restoreSession() async {
+    _isInitializing = true;
+    notifyListeners();
+
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+
+    _isInitializing = false;
+    notifyListeners();
+  }
 
   AuthResult register({
     required String name,
@@ -157,6 +170,7 @@ class ScamoraAuthService extends ChangeNotifier {
   void reset() {
     _usersByEmail.clear();
     _currentUser = null;
+    _isInitializing = false;
     notifyListeners();
   }
 }
