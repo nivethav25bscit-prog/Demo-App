@@ -17,8 +17,10 @@ import 'package:scamora/screens/rights_screen.dart';
 import 'package:scamora/screens/scam_examples_screen.dart';
 import 'package:scamora/services/auth_service.dart';
 import 'package:scamora/services/bookmarks_service.dart';
+import 'package:scamora/services/learning_progress_service.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
+import 'package:scamora/widgets/learning_progress_card.dart';
 import 'package:scamora/widgets/scam_category_card.dart';
 
 void main() {
@@ -472,5 +474,32 @@ void main() {
 
     expect(find.text('Nivetha V'), findsOneWidget);
     expect(find.text('nivetha.v@scamora.org'), findsOneWidget);
+  });
+
+  testWidgets('LearningProgressCard tracks completed topics and quiz scores', (
+    WidgetTester tester,
+  ) async {
+    final progress = LearningProgressService.instance;
+    progress.reset();
+
+    progress.markTopicCompleted('upi');
+    progress.markTopicCompleted('phishing');
+    progress.recordQuizAttempt(16, 20);
+    progress.recordQuizAttempt(18, 20);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: Scaffold(
+          body: LearningProgressCard(progress: progress),
+        ),
+      ),
+    );
+
+    expect(find.text('Learning Progress'), findsOneWidget);
+    expect(find.text('22% Complete'), findsOneWidget);
+    expect(find.text('2/9'), findsOneWidget);
+    expect(find.text('90%'), findsWidgets);
+    expect(find.text('Recent Quiz Scores (Avg: 85%)'), findsOneWidget);
   });
 }
