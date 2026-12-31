@@ -3,6 +3,7 @@ import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/navigation/app_routes.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
+import 'package:scamora/screens/message_checker_screen.dart';
 import 'package:scamora/screens/quiz_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/screens/rights_screen.dart';
@@ -59,6 +60,11 @@ abstract final class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const ScamExamplesScreen(),
+        );
+      case AppRoutes.messageChecker:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const MessageCheckerScreen(),
         );
 
       default:
@@ -117,5 +123,9 @@ abstract final class AppRouter {
 
   static void toExamples(BuildContext context) {
     Navigator.of(context).pushNamed(AppRoutes.examples);
+  }
+
+  static void toMessageChecker(BuildContext context) {
+    Navigator.of(context).pushNamed(AppRoutes.messageChecker);
   }
 }

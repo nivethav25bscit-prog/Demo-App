@@ -477,6 +477,54 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: ScamoraSpacing.md),
+              InkWell(
+                borderRadius: ScamoraRadius.card,
+                onTap: () => AppRouter.toMessageChecker(context),
+                child: Container(
+                  padding: const EdgeInsets.all(ScamoraSpacing.md),
+                  decoration: BoxDecoration(
+                    color: ScamoraColors.deepNavy,
+                    borderRadius: ScamoraRadius.card,
+                    border: Border.all(
+                      color: ScamoraColors.skyBlue.withValues(alpha: 0.55),
+                    ),
+                    boxShadow: ScamoraShadows.sm,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.manage_search_rounded,
+                        color: ScamoraColors.skyBlue,
+                        size: 26,
+                      ),
+                      const SizedBox(width: ScamoraSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Suspicious Message Checker',
+                              style: textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: ScamoraSpacing.xs),
+                            Text(
+                              'Paste an SMS, email, or link to scan for common scam indicators.',
+                              style: textTheme.labelMedium?.copyWith(
+                                color: ScamoraColors.white.withValues(alpha: 0.78),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: ScamoraColors.skyBlue,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(height: ScamoraSpacing.lg),
               ElevatedButton.icon(
                 onPressed: _showEmergencyHelpSheet,

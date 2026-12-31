@@ -6,6 +6,7 @@ import 'package:scamora/main.dart';
 import 'package:scamora/navigation/app_router.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
+import 'package:scamora/screens/message_checker_screen.dart';
 import 'package:scamora/screens/quiz_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/screens/rights_screen.dart';
@@ -317,5 +318,31 @@ void main() {
     expect(find.text('Spot the Red Flags'), findsOneWidget);
     expect(find.text('Fake Bank KYC Suspension SMS'), findsOneWidget);
     expect(find.text('Warning Signs'), findsWidgets);
+  });
+
+  testWidgets('MessageCheckerScreen analyzes suspicious text and displays disclaimer', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: const MessageCheckerScreen(),
+      ),
+    );
+
+    expect(
+      find.textContaining('cannot guarantee scam detection'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.byType(TextField),
+      'URGENT: Verify your KYC and OTP at http://bank-verify.xyz',
+    );
+    await tester.tap(find.text('Analyze Message'));
+    await tester.pump();
+
+    expect(find.text('HIGH RISK INDICATORS'), findsOneWidget);
+    expect(find.text('Detected Risk Indicators'), findsOneWidget);
   });
 }
