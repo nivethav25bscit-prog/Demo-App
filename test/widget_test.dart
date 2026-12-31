@@ -19,10 +19,12 @@ import 'package:scamora/screens/scam_examples_screen.dart';
 import 'package:scamora/services/auth_service.dart';
 import 'package:scamora/services/bookmarks_service.dart';
 import 'package:scamora/services/learning_progress_service.dart';
+import 'package:scamora/services/reminder_service.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
 import 'package:scamora/widgets/learning_progress_card.dart';
 import 'package:scamora/widgets/scam_category_card.dart';
+import 'package:scamora/widgets/scamora_state_views.dart';
 
 void main() {
   testWidgets('MyApp shows LoadingScreen then WelcomeScreen when logged out', (
@@ -531,5 +533,40 @@ void main() {
 
     expect(find.text('CERT-In Security Advisories'), findsOneWidget);
     expect(find.text('Cyber Swachhta Kendra'), findsNothing);
+  });
+
+  testWidgets('ReminderService respects user permission and state views render', (
+    WidgetTester tester,
+  ) async {
+    final reminders = ReminderService.instance;
+    reminders.reset();
+
+    expect(reminders.enableWithPermission(userGrantedPermission: false), isFalse);
+    expect(reminders.dailyRemindersEnabled, isFalse);
+
+    expect(reminders.enableWithPermission(userGrantedPermission: true), isTrue);
+    expect(reminders.dailyRemindersEnabled, isTrue);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: const Scaffold(
+          body: Column(
+            children: [
+              ScamoraErrorBanner(message: 'Invalid credentials'),
+              ScamoraEmptyState(
+                icon: Icons.search_off_rounded,
+                title: 'Nothing Found',
+                message: 'Try a different keyword.',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Invalid credentials'), findsOneWidget);
+    expect(find.text('Nothing Found'), findsOneWidget);
   });
 }
