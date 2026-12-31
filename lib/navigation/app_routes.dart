@@ -9,4 +9,5 @@ abstract final class AppRoutes {
   static const String home = '/app/home';
   static const String categoryDetail = '/app/category-detail';
   static const String rights = '/app/rights';
+  static const String quiz = '/app/quiz';
 }

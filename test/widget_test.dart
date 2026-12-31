@@ -6,6 +6,7 @@ import 'package:scamora/main.dart';
 import 'package:scamora/navigation/app_router.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
+import 'package:scamora/screens/quiz_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/screens/rights_screen.dart';
 import 'package:scamora/services/auth_service.dart';
@@ -263,5 +264,41 @@ void main() {
       expect(q.correctIndex, inInclusiveRange(0, 3));
       expect(q.explanation.trim(), isNotEmpty);
     }
+  });
+
+  testWidgets('QuizScreen scores answers, shows explanation, results, and retries', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: QuizScreen(questions: quizQuestions.take(2).toList()),
+      ),
+    );
+
+    expect(find.text('Question 1 of 2'), findsOneWidget);
+    await tester.tap(find.text(quizQuestions[0].correctAnswer));
+    await tester.pump();
+
+    expect(find.text('Correct!'), findsOneWidget);
+    expect(find.text(quizQuestions[0].explanation), findsOneWidget);
+
+    await tester.tap(find.text('Next'));
+    await tester.pump();
+
+    expect(find.text('Question 2 of 2'), findsOneWidget);
+    await tester.tap(find.text(quizQuestions[1].correctAnswer));
+    await tester.pump();
+
+    await tester.tap(find.text('See Results'));
+    await tester.pump();
+
+    expect(find.text('Quiz Complete!'), findsOneWidget);
+    expect(find.text('2 / 2 (100%)'), findsOneWidget);
+
+    await tester.tap(find.text('Retry Quiz'));
+    await tester.pump();
+
+    expect(find.text('Question 1 of 2'), findsOneWidget);
   });
 }
