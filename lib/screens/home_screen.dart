@@ -465,6 +465,54 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
+              const SizedBox(height: ScamoraSpacing.md),
+              InkWell(
+                borderRadius: ScamoraRadius.card,
+                onTap: () => AppRouter.toResources(context),
+                child: Container(
+                  padding: const EdgeInsets.all(ScamoraSpacing.md),
+                  decoration: BoxDecoration(
+                    color: ScamoraColors.deepNavy,
+                    borderRadius: ScamoraRadius.card,
+                    border: Border.all(
+                      color: ScamoraColors.electricBlue.withValues(alpha: 0.55),
+                    ),
+                    boxShadow: ScamoraShadows.sm,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.library_books_outlined,
+                        color: ScamoraColors.electricBlue,
+                        size: 26,
+                      ),
+                      const SizedBox(width: ScamoraSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Safety Resources',
+                              style: textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: ScamoraSpacing.xs),
+                            Text(
+                              'Trusted awareness portals, reporting channels, and official links.',
+                              style: textTheme.labelMedium?.copyWith(
+                                color: ScamoraColors.white.withValues(alpha: 0.78),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: ScamoraColors.electricBlue,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               const SizedBox(height: ScamoraSpacing.lg),
               ElevatedButton.icon(
                 onPressed: () => AppRouter.toEmergency(context),

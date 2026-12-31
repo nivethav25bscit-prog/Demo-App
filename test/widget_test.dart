@@ -10,6 +10,7 @@ import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/message_checker_screen.dart';
 import 'package:scamora/screens/quiz_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
+import 'package:scamora/screens/resources_screen.dart';
 import 'package:scamora/screens/rights_screen.dart';
 import 'package:scamora/screens/scam_examples_screen.dart';
 import 'package:scamora/services/auth_service.dart';
@@ -363,5 +364,22 @@ void main() {
     expect(find.text('Suspected Financial Fraud'), findsOneWidget);
     expect(find.text('Account Compromise'), findsOneWidget);
     expect(find.text('Identity Theft'), findsOneWidget);
+  });
+
+  testWidgets('ResourcesScreen renders all organized safety resource sections', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: const ResourcesScreen(),
+      ),
+    );
+
+    expect(find.text('Safety Resources'), findsOneWidget);
+    expect(find.text('Cybersecurity Awareness'), findsOneWidget);
+    expect(find.text('Reporting Information'), findsOneWidget);
+    expect(find.text('Safety Guidelines'), findsOneWidget);
+    expect(find.text('Useful Official Links'), findsOneWidget);
   });
 }

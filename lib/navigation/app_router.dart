@@ -7,6 +7,7 @@ import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/message_checker_screen.dart';
 import 'package:scamora/screens/quiz_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
+import 'package:scamora/screens/resources_screen.dart';
 import 'package:scamora/screens/rights_screen.dart';
 import 'package:scamora/screens/scam_details_screen.dart';
 import 'package:scamora/screens/scam_examples_screen.dart';
@@ -71,6 +72,11 @@ abstract final class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const EmergencyScreen(),
+        );
+      case AppRoutes.resources:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const ResourcesScreen(),
         );
 
       default:
@@ -137,5 +143,9 @@ abstract final class AppRouter {
 
   static void toEmergency(BuildContext context) {
     Navigator.of(context).pushNamed(AppRoutes.emergency);
+  }
+
+  static void toResources(BuildContext context) {
+    Navigator.of(context).pushNamed(AppRoutes.resources);
   }
 }
