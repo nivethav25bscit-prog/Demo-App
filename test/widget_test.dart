@@ -2,12 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/main.dart';
+import 'package:scamora/navigation/app_router.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
 import 'package:scamora/services/auth_service.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
+import 'package:scamora/widgets/scam_category_card.dart';
 
 void main() {
   testWidgets('MyApp shows LoadingScreen then WelcomeScreen when logged out', (
@@ -189,5 +191,31 @@ void main() {
       'Banking Scams',
       'Identity Theft Scams',
     ]));
+  });
+
+  testWidgets('ScamCategoryCard navigates to ScamCategoryDetailScreen on tap', (
+    WidgetTester tester,
+  ) async {
+    final category = scamCategories.first;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        onGenerateRoute: AppRouter.onGenerateRoute,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: ScamCategoryCard(
+              category: category,
+              onTap: () => AppRouter.toCategoryDetail(context, category),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text(category.title), findsOneWidget);
+    await tester.tap(find.text(category.title));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Legal Awareness & Protection'), findsOneWidget);
   });
 }

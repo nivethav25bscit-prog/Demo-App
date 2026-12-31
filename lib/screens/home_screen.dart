@@ -3,6 +3,7 @@ import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/navigation/app_router.dart';
 import 'package:scamora/services/auth_service.dart';
 import 'package:scamora/theme/theme.dart';
+import 'package:scamora/widgets/scam_category_card.dart';
 
 /// Scamora Legal Awareness Dashboard (AppStack home screen).
 class HomeScreen extends StatefulWidget {
@@ -99,70 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openCategory(ScamCategory category) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: ScamoraColors.deepNavy,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(ScamoraRadius.xl),
-        ),
-      ),
-      builder: (sheetContext) {
-        final textTheme = Theme.of(sheetContext).textTheme;
-        final levelColor = category.warningLevel.color;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(ScamoraSpacing.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    Icon(category.icon, color: levelColor, size: 28),
-                    const SizedBox(width: ScamoraSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        category.title,
-                        style: textTheme.titleLarge,
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: ScamoraSpacing.sm,
-                        vertical: ScamoraSpacing.xs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: levelColor.withValues(alpha: 0.16),
-                        borderRadius: ScamoraRadius.chip,
-                        border: Border.all(color: levelColor),
-                      ),
-                      child: Text(
-                        category.warningLevel.label,
-                        style: textTheme.labelMedium?.copyWith(
-                          color: levelColor,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: ScamoraSpacing.md),
-                Text(
-                  category.description,
-                  style: textTheme.bodyLarge,
-                ),
-                const SizedBox(height: ScamoraSpacing.lg),
-                ElevatedButton(
-                  onPressed: () => Navigator.of(sheetContext).pop(),
-                  child: const Text('Close'),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+    AppRouter.toCategoryDetail(context, category);
   }
 
   @override
@@ -339,19 +277,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 )
               else
-                GridView.builder(
+                ListView.separated(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: visibleCategories.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: ScamoraSpacing.sm,
-                    mainAxisSpacing: ScamoraSpacing.sm,
-                    childAspectRatio: 1.25,
-                  ),
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: ScamoraSpacing.sm),
                   itemBuilder: (context, index) {
                     final category = visibleCategories[index];
-                    return _CategoryCard(
+                    return ScamCategoryCard(
                       category: category,
                       onTap: () => _openCategory(category),
                     );
@@ -474,83 +408,6 @@ class _StatCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CategoryCard extends StatelessWidget {
-  const _CategoryCard({
-    required this.category,
-    required this.onTap,
-  });
-
-  final ScamCategory category;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final accentColor = category.warningLevel.color;
-
-    return InkWell(
-      borderRadius: ScamoraRadius.card,
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(ScamoraSpacing.md),
-        decoration: BoxDecoration(
-          color: ScamoraColors.deepNavy,
-          borderRadius: ScamoraRadius.card,
-          border: Border.all(
-            color: accentColor.withValues(alpha: 0.45),
-          ),
-          boxShadow: ScamoraShadows.sm,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(category.icon, color: accentColor, size: 22),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ScamoraSpacing.xs + 2,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: accentColor.withValues(alpha: 0.16),
-                    borderRadius: ScamoraRadius.chip,
-                  ),
-                  child: Text(
-                    category.warningLevel.label,
-                    style: textTheme.labelMedium?.copyWith(
-                      color: accentColor,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const Spacer(),
-            Text(
-              category.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.titleMedium?.copyWith(fontSize: 14),
-            ),
-            const SizedBox(height: ScamoraSpacing.xs),
-            Text(
-              category.description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.labelMedium?.copyWith(
-                color: ScamoraColors.white.withValues(alpha: 0.72),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

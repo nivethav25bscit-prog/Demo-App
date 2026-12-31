@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/navigation/app_routes.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
+import 'package:scamora/screens/scam_category_detail_screen.dart';
 import 'package:scamora/screens/welcome_screen.dart';
 
 /// Central router managing Scamora's AuthStack (Welcome, Login, Register)
@@ -33,6 +35,12 @@ abstract final class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => HomeScreen(userLabel: userLabel),
+        );
+      case AppRoutes.categoryDetail:
+        final category = settings.arguments as ScamCategory;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => ScamCategoryDetailScreen(category: category),
         );
 
       default:
@@ -71,6 +79,13 @@ abstract final class AppRouter {
     Navigator.of(context).pushNamedAndRemoveUntil(
       AppRoutes.welcome,
       (route) => false,
+    );
+  }
+
+  static void toCategoryDetail(BuildContext context, ScamCategory category) {
+    Navigator.of(context).pushNamed(
+      AppRoutes.categoryDetail,
+      arguments: category,
     );
   }
 }

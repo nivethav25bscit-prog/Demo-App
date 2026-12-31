@@ -7,4 +7,5 @@ abstract final class AppRoutes {
 
   // AppStack
   static const String home = '/app/home';
+  static const String categoryDetail = '/app/category-detail';
 }
