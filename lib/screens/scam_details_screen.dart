@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/data/scam_categories.dart';
+import 'package:scamora/services/bookmarks_service.dart';
 import 'package:scamora/theme/theme.dart';
 
 /// Dynamic scam details screen displaying meaning, how it works,
@@ -21,6 +22,32 @@ class ScamDetailsScreen extends StatelessWidget {
       backgroundColor: ScamoraColors.midnightBlack,
       appBar: AppBar(
         title: Text(category.title),
+        actions: [
+          ListenableBuilder(
+            listenable: BookmarksService.instance,
+            builder: (context, _) {
+              final bookmarkId = 'category_${category.id}';
+              final saved = BookmarksService.instance.isBookmarked(bookmarkId);
+              return IconButton(
+                onPressed: () {
+                  BookmarksService.instance.toggle(
+                    BookmarkItem(
+                      id: bookmarkId,
+                      type: BookmarkType.category,
+                      title: category.title,
+                      subtitle: category.description,
+                    ),
+                  );
+                },
+                icon: Icon(
+                  saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
+                  color: saved ? ScamoraColors.emeraldGreen : ScamoraColors.white,
+                ),
+                tooltip: saved ? 'Remove bookmark' : 'Bookmark category',
+              );
+            },
+          ),
+        ],
       ),
       body: Container(
         decoration: const BoxDecoration(

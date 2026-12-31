@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/navigation/app_routes.dart';
+import 'package:scamora/screens/bookmarks_screen.dart';
 import 'package:scamora/screens/emergency_screen.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
@@ -78,6 +79,11 @@ abstract final class AppRouter {
           settings: settings,
           builder: (_) => const ResourcesScreen(),
         );
+      case AppRoutes.bookmarks:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const BookmarksScreen(),
+        );
 
       default:
         return MaterialPageRoute<void>(
@@ -147,5 +153,9 @@ abstract final class AppRouter {
 
   static void toResources(BuildContext context) {
     Navigator.of(context).pushNamed(AppRoutes.resources);
+  }
+
+  static void toBookmarks(BuildContext context) {
+    Navigator.of(context).pushNamed(AppRoutes.bookmarks);
   }
 }

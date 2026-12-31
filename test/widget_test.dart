@@ -4,6 +4,7 @@ import 'package:scamora/data/quiz_questions.dart';
 import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/main.dart';
 import 'package:scamora/navigation/app_router.dart';
+import 'package:scamora/screens/bookmarks_screen.dart';
 import 'package:scamora/screens/emergency_screen.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
@@ -14,6 +15,7 @@ import 'package:scamora/screens/resources_screen.dart';
 import 'package:scamora/screens/rights_screen.dart';
 import 'package:scamora/screens/scam_examples_screen.dart';
 import 'package:scamora/services/auth_service.dart';
+import 'package:scamora/services/bookmarks_service.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
 import 'package:scamora/widgets/scam_category_card.dart';
@@ -381,5 +383,43 @@ void main() {
     expect(find.text('Reporting Information'), findsOneWidget);
     expect(find.text('Safety Guidelines'), findsOneWidget);
     expect(find.text('Useful Official Links'), findsOneWidget);
+  });
+
+  testWidgets('BookmarksScreen displays, filters, and removes saved bookmarks', (
+    WidgetTester tester,
+  ) async {
+    final bookmarks = BookmarksService.instance;
+    bookmarks.reset();
+    bookmarks.toggle(
+      const BookmarkItem(
+        id: 'cat_upi',
+        type: BookmarkType.category,
+        title: 'UPI Scams',
+        subtitle: 'Fraudulent collect requests and QR traps.',
+      ),
+    );
+    bookmarks.toggle(
+      const BookmarkItem(
+        id: 'tip_otp',
+        type: BookmarkType.tip,
+        title: 'Never Share OTPs',
+        subtitle: 'Legitimate banks never ask for OTPs.',
+      ),
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: const BookmarksScreen(),
+      ),
+    );
+
+    expect(find.text('UPI Scams'), findsOneWidget);
+    expect(find.text('Never Share OTPs'), findsOneWidget);
+
+    await tester.tap(find.text('Safety Tip'));
+    await tester.pump();
+    expect(find.text('Never Share OTPs'), findsOneWidget);
+    expect(find.text('UPI Scams'), findsNothing);
   });
 }

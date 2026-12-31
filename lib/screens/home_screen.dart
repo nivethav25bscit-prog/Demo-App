@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/navigation/app_router.dart';
 import 'package:scamora/services/auth_service.dart';
+import 'package:scamora/services/bookmarks_service.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/widgets/scam_category_card.dart';
 
@@ -72,6 +73,11 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            onPressed: () => AppRouter.toBookmarks(context),
+            icon: const Icon(Icons.bookmarks_outlined),
+            tooltip: 'Saved Bookmarks',
+          ),
           IconButton(
             onPressed: () {
               ScamoraAuthService.instance.logout();
@@ -253,13 +259,46 @@ class _HomeScreenState extends State<HomeScreen> {
                           size: 20,
                         ),
                         const SizedBox(width: ScamoraSpacing.sm),
-                        Text(
-                          'Daily Safety Tip',
-                          style: textTheme.labelMedium?.copyWith(
-                            color: ScamoraColors.warningYellow,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.1,
+                        Expanded(
+                          child: Text(
+                            'Daily Safety Tip',
+                            style: textTheme.labelMedium?.copyWith(
+                              color: ScamoraColors.warningYellow,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.1,
+                            ),
                           ),
+                        ),
+                        ListenableBuilder(
+                          listenable: BookmarksService.instance,
+                          builder: (context, _) {
+                            const tipId = 'tip_daily_otp';
+                            final saved =
+                                BookmarksService.instance.isBookmarked(tipId);
+                            return IconButton(
+                              onPressed: () {
+                                BookmarksService.instance.toggle(
+                                  const BookmarkItem(
+                                    id: tipId,
+                                    type: BookmarkType.tip,
+                                    title: 'Daily Safety Tip: Guard OTPs & PINs',
+                                    subtitle:
+                                        'Never share one-time passwords (OTPs), PINs, or remote-access codes.',
+                                  ),
+                                );
+                              },
+                              icon: Icon(
+                                saved
+                                    ? Icons.bookmark_rounded
+                                    : Icons.bookmark_border_rounded,
+                                color: ScamoraColors.warningYellow,
+                                size: 20,
+                              ),
+                              tooltip: saved
+                                  ? 'Remove tip bookmark'
+                                  : 'Bookmark safety tip',
+                            );
+                          },
                         ),
                       ],
                     ),

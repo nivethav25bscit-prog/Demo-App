@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:scamora/services/bookmarks_service.dart';
 import 'package:scamora/theme/theme.dart';
 
 class _ResourceEntry {
@@ -249,6 +250,37 @@ class _ResourceSection extends StatelessWidget {
                               ),
                             ),
                           ),
+                        ListenableBuilder(
+                          listenable: BookmarksService.instance,
+                          builder: (context, _) {
+                            final articleId = 'article_${entry.title}';
+                            final saved = BookmarksService.instance
+                                .isBookmarked(articleId);
+                            return IconButton(
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () {
+                                BookmarksService.instance.toggle(
+                                  BookmarkItem(
+                                    id: articleId,
+                                    type: BookmarkType.article,
+                                    title: entry.title,
+                                    subtitle: entry.description,
+                                  ),
+                                );
+                              },
+                              icon: Icon(
+                                saved
+                                    ? Icons.bookmark_rounded
+                                    : Icons.bookmark_border_rounded,
+                                color: accentColor,
+                                size: 20,
+                              ),
+                              tooltip: saved
+                                  ? 'Remove bookmark'
+                                  : 'Bookmark resource',
+                            );
+                          },
+                        ),
                       ],
                     ),
                     const SizedBox(height: ScamoraSpacing.xs),
