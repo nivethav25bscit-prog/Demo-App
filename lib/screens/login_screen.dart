@@ -4,6 +4,7 @@ import 'package:scamora/services/auth_service.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/utils/validation.dart';
 import 'package:scamora/widgets/scamora_button.dart';
+import 'package:scamora/widgets/scamora_state_views.dart';
 import 'package:scamora/widgets/scamora_text_field.dart';
 
 /// Keyboard-friendly Login screen for Scamora using shared components.
@@ -273,31 +274,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: ScamoraSpacing.lg),
                       if (_authError != null) ...[
-                        Container(
-                          padding: const EdgeInsets.all(ScamoraSpacing.md),
-                          decoration: BoxDecoration(
-                            color: ScamoraColors.dangerRed.withValues(alpha: 0.14),
-                            borderRadius: ScamoraRadius.button,
-                            border: Border.all(color: ScamoraColors.dangerRed),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.error_outline_rounded,
-                                color: ScamoraColors.dangerRed,
-                              ),
-                              const SizedBox(width: ScamoraSpacing.sm),
-                              Expanded(
-                                child: Text(
-                                  _authError!,
-                                  style: textTheme.bodyMedium?.copyWith(
-                                    color: ScamoraColors.dangerRed,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                        ScamoraErrorBanner(message: _authError!),
                         const SizedBox(height: ScamoraSpacing.md),
                       ],
                       ScamoraButton(

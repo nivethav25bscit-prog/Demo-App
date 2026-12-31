@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/services/bookmarks_service.dart';
 import 'package:scamora/theme/theme.dart';
+import 'package:scamora/widgets/scamora_state_views.dart';
 
 /// Displays bookmarked scam categories, safety tips, and educational articles.
 class BookmarksScreen extends StatefulWidget {
@@ -77,37 +78,11 @@ class _BookmarksScreenState extends State<BookmarksScreen> {
                   ),
                   const SizedBox(height: ScamoraSpacing.lg),
                   if (filtered.isEmpty)
-                    Container(
-                      padding: const EdgeInsets.all(ScamoraSpacing.xl),
-                      decoration: BoxDecoration(
-                        color: ScamoraColors.deepNavy,
-                        borderRadius: ScamoraRadius.card,
-                        border: Border.all(
-                          color: ScamoraColors.electricBlue.withValues(alpha: 0.4),
-                        ),
-                      ),
-                      child: Column(
-                        children: [
-                          const Icon(
-                            Icons.bookmark_border_rounded,
-                            color: ScamoraColors.skyBlue,
-                            size: 44,
-                          ),
-                          const SizedBox(height: ScamoraSpacing.md),
-                          Text(
-                            'No bookmarks saved yet',
-                            style: textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: ScamoraSpacing.xs),
-                          Text(
-                            'Tap the bookmark icon on any scam category, daily safety tip, or resource article to save it here.',
-                            textAlign: TextAlign.center,
-                            style: textTheme.bodyMedium?.copyWith(
-                              color: ScamoraColors.white.withValues(alpha: 0.75),
-                            ),
-                          ),
-                        ],
-                      ),
+                    const ScamoraEmptyState(
+                      icon: Icons.bookmark_border_rounded,
+                      title: 'No bookmarks saved yet',
+                      message:
+                          'Tap the bookmark icon on any scam category, daily safety tip, or resource article to save it here.',
                     )
                   else
                     ...filtered.map(

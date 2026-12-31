@@ -9,6 +9,7 @@ import 'package:scamora/services/learning_progress_service.dart';
 import 'package:scamora/theme/theme.dart';
 import 'package:scamora/widgets/learning_progress_card.dart';
 import 'package:scamora/widgets/scam_category_card.dart';
+import 'package:scamora/widgets/scamora_state_views.dart';
 
 /// Scamora Legal Awareness Dashboard (AppStack home screen).
 class HomeScreen extends StatefulWidget {
@@ -152,7 +153,10 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         child: SafeArea(
-          child: ListView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: ListView(
             padding: const EdgeInsets.all(ScamoraSpacing.lg),
             children: [
               Text(
@@ -268,36 +272,31 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: textTheme.titleMedium,
               ),
               const SizedBox(height: ScamoraSpacing.sm),
-              if (visibleCategories.isEmpty)
-                Container(
-                  padding: const EdgeInsets.all(ScamoraSpacing.md),
-                  decoration: BoxDecoration(
-                    color: ScamoraColors.deepNavy,
-                    borderRadius: ScamoraRadius.card,
-                    border: Border.all(
-                      color: ScamoraColors.electricBlue.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  child: Text(
-                    'No matching categories for "$_searchQuery".',
-                    style: textTheme.bodyMedium,
-                  ),
-                )
-              else
-                ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: visibleCategories.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: ScamoraSpacing.sm),
-                  itemBuilder: (context, index) {
-                    final category = visibleCategories[index];
-                    return ScamCategoryCard(
-                      category: category,
-                      onTap: () => _openCategory(category),
-                    );
-                  },
-                ),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                child: visibleCategories.isEmpty
+                    ? ScamoraEmptyState(
+                        key: const ValueKey('empty_categories'),
+                        icon: Icons.search_off_rounded,
+                        title: l10n.text('noMatches'),
+                        message: 'No matching categories for "$_searchQuery".',
+                      )
+                    : ListView.separated(
+                        key: ValueKey('list_${visibleCategories.length}'),
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: visibleCategories.length,
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: ScamoraSpacing.sm),
+                        itemBuilder: (context, index) {
+                          final category = visibleCategories[index];
+                          return ScamCategoryCard(
+                            category: category,
+                            onTap: () => _openCategory(category),
+                          );
+                        },
+                      ),
+              ),
               const SizedBox(height: ScamoraSpacing.lg),
               if (matchingResources.isNotEmpty) ...[
                 Text(
@@ -664,6 +663,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
             ],
+          ),
+            ),
           ),
         ),
       ),
