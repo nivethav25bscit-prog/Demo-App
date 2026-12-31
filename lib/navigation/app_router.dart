@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/navigation/app_routes.dart';
+import 'package:scamora/screens/emergency_screen.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/message_checker_screen.dart';
@@ -66,6 +67,11 @@ abstract final class AppRouter {
           settings: settings,
           builder: (_) => const MessageCheckerScreen(),
         );
+      case AppRoutes.emergency:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const EmergencyScreen(),
+        );
 
       default:
         return MaterialPageRoute<void>(
@@ -127,5 +133,9 @@ abstract final class AppRouter {
 
   static void toMessageChecker(BuildContext context) {
     Navigator.of(context).pushNamed(AppRoutes.messageChecker);
+  }
+
+  static void toEmergency(BuildContext context) {
+    Navigator.of(context).pushNamed(AppRoutes.emergency);
   }
 }

@@ -39,66 +39,6 @@ class _HomeScreenState extends State<HomeScreen> {
         .toList();
   }
 
-  void _showEmergencyHelpSheet() {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: ScamoraColors.deepNavy,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(ScamoraRadius.xl),
-        ),
-      ),
-      builder: (sheetContext) {
-        final textTheme = Theme.of(sheetContext).textTheme;
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(ScamoraSpacing.lg),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.emergency_outlined,
-                      color: ScamoraColors.dangerRed,
-                      size: 28,
-                    ),
-                    const SizedBox(width: ScamoraSpacing.sm),
-                    Text(
-                      'Emergency Scam Help',
-                      style: textTheme.titleLarge?.copyWith(
-                        color: ScamoraColors.dangerRed,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: ScamoraSpacing.md),
-                const _EmergencyStep(
-                  number: '1',
-                  text: 'Freeze compromised bank accounts or cards immediately.',
-                ),
-                const _EmergencyStep(
-                  number: '2',
-                  text: 'Preserve screenshots, URLs, transaction IDs, and caller numbers.',
-                ),
-                const _EmergencyStep(
-                  number: '3',
-                  text: 'Report the incident to your national cybercrime portal and local authorities.',
-                ),
-                const SizedBox(height: ScamoraSpacing.lg),
-                ElevatedButton(
-                  onPressed: () => Navigator.of(sheetContext).pop(),
-                  child: const Text('Got It'),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   void _openCategory(ScamCategory category) {
     AppRouter.toCategoryDetail(context, category);
   }
@@ -527,7 +467,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: ScamoraSpacing.lg),
               ElevatedButton.icon(
-                onPressed: _showEmergencyHelpSheet,
+                onPressed: () => AppRouter.toEmergency(context),
                 icon: const Icon(Icons.emergency_outlined),
                 label: const Text('Emergency Help'),
                 style: ElevatedButton.styleFrom(
@@ -597,46 +537,6 @@ class _StatCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: textTheme.labelMedium?.copyWith(
               color: ScamoraColors.white.withValues(alpha: 0.8),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmergencyStep extends StatelessWidget {
-  const _EmergencyStep({required this.number, required this.text});
-
-  final String number;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: ScamoraSpacing.sm),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          CircleAvatar(
-            radius: 12,
-            backgroundColor: ScamoraColors.dangerRed.withValues(alpha: 0.2),
-            child: Text(
-              number,
-              style: const TextStyle(
-                color: ScamoraColors.dangerRed,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const SizedBox(width: ScamoraSpacing.sm),
-          Expanded(
-            child: Text(
-              text,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: ScamoraColors.white,
-                  ),
             ),
           ),
         ],

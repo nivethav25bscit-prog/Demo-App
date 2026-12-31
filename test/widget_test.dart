@@ -4,6 +4,7 @@ import 'package:scamora/data/quiz_questions.dart';
 import 'package:scamora/data/scam_categories.dart';
 import 'package:scamora/main.dart';
 import 'package:scamora/navigation/app_router.dart';
+import 'package:scamora/screens/emergency_screen.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/message_checker_screen.dart';
@@ -344,5 +345,23 @@ void main() {
 
     expect(find.text('HIGH RISK INDICATORS'), findsOneWidget);
     expect(find.text('Detected Risk Indicators'), findsOneWidget);
+  });
+
+  testWidgets('EmergencyScreen shows 1930 helpline, portal, and fraud guidance', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: const EmergencyScreen(),
+      ),
+    );
+
+    expect(find.text('Emergency Assistance'), findsOneWidget);
+    expect(find.text('1930'), findsOneWidget);
+    expect(find.text('cybercrime.gov.in'), findsOneWidget);
+    expect(find.text('Suspected Financial Fraud'), findsOneWidget);
+    expect(find.text('Account Compromise'), findsOneWidget);
+    expect(find.text('Identity Theft'), findsOneWidget);
   });
 }
