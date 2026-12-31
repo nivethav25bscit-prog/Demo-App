@@ -4,7 +4,7 @@ import 'package:scamora/navigation/app_routes.dart';
 import 'package:scamora/screens/home_screen.dart';
 import 'package:scamora/screens/login_screen.dart';
 import 'package:scamora/screens/register_screen.dart';
-import 'package:scamora/screens/scam_category_detail_screen.dart';
+import 'package:scamora/screens/scam_details_screen.dart';
 import 'package:scamora/screens/welcome_screen.dart';
 
 /// Central router managing Scamora's AuthStack (Welcome, Login, Register)
@@ -40,7 +40,7 @@ abstract final class AppRouter {
         final category = settings.arguments as ScamCategory;
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => ScamCategoryDetailScreen(category: category),
+          builder: (_) => ScamDetailsScreen(category: category),
         );
 
       default:

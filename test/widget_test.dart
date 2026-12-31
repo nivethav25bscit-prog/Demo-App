@@ -193,10 +193,10 @@ void main() {
     ]));
   });
 
-  testWidgets('ScamCategoryCard navigates to ScamCategoryDetailScreen on tap', (
+  testWidgets('ScamCategoryCard navigates to ScamDetailsScreen on tap', (
     WidgetTester tester,
   ) async {
-    final category = scamCategories.first;
+    final category = scamCategories[1]; // UPI Scams
     await tester.pumpWidget(
       MaterialApp(
         theme: ScamoraTheme.darkTheme,
@@ -216,6 +216,11 @@ void main() {
     await tester.tap(find.text(category.title));
     await tester.pumpAndSettle();
 
-    expect(find.text('Legal Awareness & Protection'), findsOneWidget);
+    expect(find.text('Meaning'), findsOneWidget);
+    expect(find.text('How It Works'), findsOneWidget);
+    expect(find.text('Common Warning Signs'), findsOneWidget);
+    expect(find.text('Prevention Methods'), findsOneWidget);
+    expect(find.text('Practical Example'), findsOneWidget);
+    expect(find.text(category.meaning), findsOneWidget);
   });
 }
