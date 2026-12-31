@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:scamora/data/quiz_questions.dart';
 import 'package:scamora/data/scam_categories.dart';
+import 'package:scamora/i18n/app_localizations.dart';
 import 'package:scamora/main.dart';
 import 'package:scamora/navigation/app_router.dart';
 import 'package:scamora/screens/bookmarks_screen.dart';
@@ -120,7 +121,7 @@ void main() {
     );
 
     expect(find.text('Welcome, Nivetha'), findsOneWidget);
-    expect(find.text('Search scams, rights, or legal terms...'), findsOneWidget);
+    expect(find.text('Search scams, rights, or resources...'), findsOneWidget);
     expect(find.text('Scam Awareness Statistics'), findsOneWidget);
     expect(find.text('Category Shortcuts'), findsOneWidget);
     expect(find.text('Daily Safety Tip'), findsOneWidget);
@@ -501,5 +502,34 @@ void main() {
     expect(find.text('2/9'), findsOneWidget);
     expect(find.text('90%'), findsWidgets);
     expect(find.text('Recent Quiz Scores (Avg: 85%)'), findsOneWidget);
+  });
+
+  testWidgets('AppLocalizations supports EN, TA, HI and ResourcesScreen search works', (
+    WidgetTester tester,
+  ) async {
+    final l10n = AppLocalizations.instance;
+    l10n.reset();
+    expect(l10n.text('welcomePrefix'), 'Welcome');
+
+    l10n.setLanguage(AppLanguage.ta);
+    expect(l10n.text('welcomePrefix'), 'வணக்கம்');
+
+    l10n.setLanguage(AppLanguage.hi);
+    expect(l10n.text('welcomePrefix'), 'स्वागत है');
+
+    l10n.reset();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ScamoraTheme.darkTheme,
+        home: const ResourcesScreen(),
+      ),
+    );
+
+    expect(find.text('Cyber Swachhta Kendra'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'CERT-In');
+    await tester.pump();
+
+    expect(find.text('CERT-In Security Advisories'), findsOneWidget);
+    expect(find.text('Cyber Swachhta Kendra'), findsNothing);
   });
 }
